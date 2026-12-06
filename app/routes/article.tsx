@@ -6,7 +6,7 @@ import type { Route } from "./+types/article";
 export const meta: Route.MetaFunction = ({ params }) => {
   const post = findPost(params.slug ?? "");
   if (!post) return [{ title: "文章未找到｜何以为本" }];
-  const url = `https://heyiweiben.com/posts/${post.slug}/`;
+  const url = `https://heyiweiben.com${post.permalink}`;
   return [
     { title: `${post.title}｜何以为本` },
     { name: "description", content: post.summary },

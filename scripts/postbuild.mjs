@@ -42,14 +42,14 @@ for (const post of manifest.posts) {
   for (const alias of post.aliases) {
     const targetDir = path.join(out, alias.replace(/^\/+|\/+$/g, ""));
     await fs.mkdir(targetDir, { recursive: true });
-    const destination = `${siteUrl}/posts/${post.slug}/`;
+    const destination = `${siteUrl}${post.permalink}`;
     const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=${destination}"><link rel="canonical" href="${destination}"><title>正在前往文章｜何以为本</title></head><body><p><a href="${destination}">前往文章</a></p></body></html>`;
     await fs.writeFile(path.join(targetDir, "index.html"), html, "utf8");
   }
 }
 
 function rss(items, title, link, description) {
-  const entries = items.map((post) => `<item><title>${escapeXml(post.title)}</title><link>${siteUrl}/posts/${post.slug}/</link><guid>${siteUrl}/posts/${post.slug}/</guid><pubDate>${new Date(`${post.date}T00:00:00+08:00`).toUTCString()}</pubDate><description>${escapeXml(post.summary)}</description></item>`).join("");
+  const entries = items.map((post) => `<item><title>${escapeXml(post.title)}</title><link>${siteUrl}${post.permalink}</link><guid>${siteUrl}${post.permalink}</guid><pubDate>${new Date(`${post.date}T00:00:00+08:00`).toUTCString()}</pubDate><description>${escapeXml(post.summary)}</description></item>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${escapeXml(title)}</title><link>${link}</link><description>${escapeXml(description)}</description><language>zh-CN</language>${entries}</channel></rss>`;
 }
 
@@ -68,8 +68,7 @@ for (const [kind, field] of [["categories", "categories"], ["tags", "tags"], ["s
 
 const urls = [
   "", "posts/", "about/", "categories/", "tags/", "series/",
-  "journeys/xibei-73-days/",
-  ...sorted.map((post) => `posts/${post.slug}/`),
+  ...sorted.map((post) => post.permalink.replace(/^\/+/, "")),
   ...[...new Set(sorted.flatMap((post) => post.categories))].map((term) => `categories/${encodeURIComponent(term)}/`),
   ...[...new Set(sorted.flatMap((post) => post.tags))].map((term) => `tags/${encodeURIComponent(term)}/`),
   ...[...new Set(sorted.flatMap((post) => post.series))].map((term) => `series/${encodeURIComponent(term)}/`),

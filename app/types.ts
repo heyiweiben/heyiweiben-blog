@@ -4,6 +4,8 @@ export type Post = {
   draft: false;
   summary: string;
   slug: string;
+  permalink: string;
+  layout: "article" | "journey";
   aliases: string[];
   pinned: boolean;
   categories: string[];

@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Config } from "@react-router/dev/config";
 
 type Manifest = {
-  posts: Array<{ slug: string; categories: string[]; tags: string[]; series: string[] }>;
+  posts: Array<{ slug: string; layout: "article" | "journey"; categories: string[]; tags: string[]; series: string[] }>;
 };
 
 function loadManifest(): Manifest {
@@ -15,7 +15,9 @@ function loadManifest(): Manifest {
 const manifest = loadManifest();
 const paths = new Set(["/", "/posts", "/about", "/categories", "/tags", "/series", "/404"]);
 
-for (const post of manifest.posts) paths.add(`/posts/${post.slug}`);
+for (const post of manifest.posts) {
+  if (post.layout === "article") paths.add(`/posts/${post.slug}`);
+}
 for (const term of new Set(manifest.posts.flatMap((post) => post.categories))) {
   paths.add(`/categories/${encodeURIComponent(term)}`);
 }

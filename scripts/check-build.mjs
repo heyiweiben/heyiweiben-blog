@@ -23,7 +23,7 @@ async function walk(dir) {
 
 const required = [
   "index.html", "posts/index.html", "about/index.html", "404.html", "index.xml", "posts/index.xml", "sitemap.xml",
-  ...manifest.posts.map((post) => `posts/${post.slug}/index.html`),
+  ...manifest.posts.map((post) => `${post.permalink.replace(/^\/+|\/+$/g, "")}/index.html`),
 ];
 for (const relative of required) {
   if (!await exists(path.join(out, relative))) throw new Error(`missing build artifact: ${relative}`);

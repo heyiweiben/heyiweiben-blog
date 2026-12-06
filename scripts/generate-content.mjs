@@ -157,6 +157,7 @@ async function readPost(file) {
     .split(/\r?\n\s*\r?\n/)
     .find((block) => block.trim() && !/^\s*#{1,6}\s/.test(block) && !/^\s*[-*+]\s/.test(block));
   const fallbackSlug = path.basename(file, path.extname(file));
+  const slug = String(parsed.data.slug ?? fallbackSlug);
   const rendered = await render(parsed.content);
   const html = rendered.html;
   // 把第一段提升为导语：从正文剥离第一个 <p> 块。若文章只有一个段落
@@ -168,7 +169,9 @@ async function readPost(file) {
     date: dateOnly(parsed.data.date),
     draft: false,
     summary: String(parsed.data.summary ?? plainText.slice(0, 120)),
-    slug: String(parsed.data.slug ?? fallbackSlug),
+    slug,
+    permalink: String(parsed.data.permalink ?? `/posts/${slug}/`),
+    layout: String(parsed.data.layout ?? "article"),
     aliases: list(parsed.data.aliases),
     pinned: parsed.data.pinned === true,
     categories: list(parsed.data.categories),
