@@ -10,6 +10,7 @@ import rehypeStringify from "rehype-stringify";
 
 const root = process.cwd();
 const postsDir = path.join(root, "content", "posts");
+const newsDir = path.join(root, "content", "news");
 const output = path.join(root, "app", "generated", "content.json");
 
 function nodeText(node) {
@@ -117,6 +118,15 @@ function list(value) {
   return Array.isArray(value) ? value.map(String) : [String(value)];
 }
 
+function sources(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map((source) => ({
+    title: String(source?.title ?? ""),
+    publisher: String(source?.publisher ?? ""),
+    url: String(source?.url ?? ""),
+  })).filter((source) => source.title && source.publisher && source.url);
+}
+
 function dateOnly(value) {
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   return String(value ?? "").slice(0, 10);
@@ -186,9 +196,33 @@ async function readPost(file) {
   };
 }
 
+async function readNewsIssue(file) {
+  const source = await fs.readFile(path.join(newsDir, file), "utf8");
+  const parsed = matter(source);
+  if (parsed.data.draft === true) return null;
+  const date = dateOnly(parsed.data.date ?? path.basename(file, path.extname(file)));
+  const rendered = await render(parsed.content);
+  const plainText = plain(parsed.content);
+  return {
+    title: String(parsed.data.title ?? `每日新闻｜${date}`),
+    date,
+    summary: String(parsed.data.summary ?? plainText.slice(0, 120)),
+    permalink: `/news/${date}/`,
+    html: rendered.html,
+    bodyHtml: rendered.html,
+    headings: rendered.headings,
+    plainText,
+    wordCount: wordCount(plainText),
+    sources: sources(parsed.data.sources),
+  };
+}
+
 const files = (await fs.readdir(postsDir)).filter((file) => file.endsWith(".md"));
 const posts = (await Promise.all(files.map(readPost))).filter(Boolean);
 posts.sort((a, b) => b.date.localeCompare(a.date));
+const newsFiles = (await fs.readdir(newsDir)).filter((file) => file.endsWith(".md"));
+const news = (await Promise.all(newsFiles.map(readNewsIssue))).filter(Boolean);
+news.sort((a, b) => b.date.localeCompare(a.date));
 
 const aboutSource = await fs.readFile(path.join(root, "content", "about.md"), "utf8");
 const aboutParsed = matter(aboutSource);
@@ -200,5 +234,5 @@ const about = {
 };
 
 await fs.mkdir(path.dirname(output), { recursive: true });
-await fs.writeFile(output, `${JSON.stringify({ generatedAt: new Date().toISOString(), posts, about }, null, 2)}\n`, "utf8");
-console.log(`content: ${posts.length} published posts, ${files.length - posts.length - 1} drafts excluded`);
+await fs.writeFile(output, `${JSON.stringify({ generatedAt: new Date().toISOString(), posts, news, about }, null, 2)}\n`, "utf8");
+console.log(`content: ${posts.length} published posts, ${news.length} news issues, ${files.length - posts.length - 1} drafts excluded`);

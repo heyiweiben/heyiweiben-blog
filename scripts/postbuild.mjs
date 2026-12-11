@@ -54,8 +54,10 @@ function rss(items, title, link, description) {
 }
 
 const sorted = [...manifest.posts].sort((a, b) => b.date.localeCompare(a.date));
+const news = [...manifest.news].sort((a, b) => b.date.localeCompare(a.date));
 await fs.writeFile(path.join(out, "index.xml"), rss(sorted, "何以为本", `${siteUrl}/`, "在技术、商业与生活之间。"), "utf8");
 await fs.writeFile(path.join(out, "posts", "index.xml"), rss(sorted, "何以为本 · 文章", `${siteUrl}/posts/`, "全部公开文章"), "utf8");
+await fs.writeFile(path.join(out, "news", "index.xml"), rss(news, "何以为本 · 新闻", `${siteUrl}/news/`, "每日核验的科技、财经、政策与机会信号"), "utf8");
 
 for (const [kind, field] of [["categories", "categories"], ["tags", "tags"], ["series", "series"]]) {
   const terms = [...new Set(sorted.flatMap((post) => post[field]))];
@@ -67,8 +69,9 @@ for (const [kind, field] of [["categories", "categories"], ["tags", "tags"], ["s
 }
 
 const urls = [
-  "", "posts/", "about/", "categories/", "tags/", "series/",
+  "", "posts/", "news/", "about/", "categories/", "tags/", "series/",
   ...sorted.map((post) => post.permalink.replace(/^\/+/, "")),
+  ...news.map((issue) => issue.permalink.replace(/^\/+/, "")),
   ...[...new Set(sorted.flatMap((post) => post.categories))].map((term) => `categories/${encodeURIComponent(term)}/`),
   ...[...new Set(sorted.flatMap((post) => post.tags))].map((term) => `tags/${encodeURIComponent(term)}/`),
   ...[...new Set(sorted.flatMap((post) => post.series))].map((term) => `series/${encodeURIComponent(term)}/`),
@@ -76,4 +79,4 @@ const urls = [
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((url) => `<url><loc>${siteUrl}/${url}</loc></url>`).join("")}</urlset>`;
 await fs.writeFile(path.join(out, "sitemap.xml"), sitemap, "utf8");
 
-console.log(`postbuild: ${manifest.posts.length} posts, RSS, sitemap, aliases and 404 ready`);
+console.log(`postbuild: ${manifest.posts.length} posts, ${manifest.news.length} news issues, RSS, sitemap, aliases and 404 ready`);

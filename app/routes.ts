@@ -4,6 +4,8 @@ export default [
   index("routes/home.tsx"),
   route("posts", "routes/archive.tsx"),
   route("posts/:slug", "routes/article.tsx"),
+  route("news", "routes/news.tsx"),
+  route("news/:date", "routes/news-issue.tsx"),
   route("about", "routes/about.tsx"),
   route("categories", "routes/taxonomy-index.tsx", { id: "categories-index" }),
   route("categories/:term", "routes/taxonomy.tsx", { id: "category" }),

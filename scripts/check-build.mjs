@@ -22,8 +22,9 @@ async function walk(dir) {
 }
 
 const required = [
-  "index.html", "posts/index.html", "about/index.html", "404.html", "index.xml", "posts/index.xml", "sitemap.xml",
+  "index.html", "posts/index.html", "news/index.html", "news/index.xml", "about/index.html", "404.html", "index.xml", "posts/index.xml", "sitemap.xml",
   ...manifest.posts.map((post) => `${post.permalink.replace(/^\/+|\/+$/g, "")}/index.html`),
+  ...manifest.news.map((issue) => `${issue.permalink.replace(/^\/+|\/+$/g, "")}/index.html`),
 ];
 for (const relative of required) {
   if (!await exists(path.join(out, relative))) throw new Error(`missing build artifact: ${relative}`);
@@ -75,4 +76,4 @@ if (leaked.length) {
   throw new Error(`draft route leaked into public build: ${leaked.join(", ")}`);
 }
 
-console.log(`build check: ${manifest.posts.length} posts, ${htmlFiles.length} HTML files, internal links valid, drafts absent`);
+console.log(`build check: ${manifest.posts.length} posts, ${manifest.news.length} news issues, ${htmlFiles.length} HTML files, internal links valid, drafts absent`);

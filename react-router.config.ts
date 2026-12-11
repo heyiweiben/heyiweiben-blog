@@ -4,19 +4,23 @@ import type { Config } from "@react-router/dev/config";
 
 type Manifest = {
   posts: Array<{ slug: string; layout: "article" | "journey"; categories: string[]; tags: string[]; series: string[] }>;
+  news: Array<{ date: string }>;
 };
 
 function loadManifest(): Manifest {
   const target = path.resolve("app/generated/content.json");
-  if (!fs.existsSync(target)) return { posts: [] };
+  if (!fs.existsSync(target)) return { posts: [], news: [] };
   return JSON.parse(fs.readFileSync(target, "utf8")) as Manifest;
 }
 
 const manifest = loadManifest();
-const paths = new Set(["/", "/posts", "/about", "/categories", "/tags", "/series", "/404"]);
+const paths = new Set(["/", "/posts", "/news", "/about", "/categories", "/tags", "/series", "/404"]);
 
 for (const post of manifest.posts) {
   if (post.layout === "article") paths.add(`/posts/${post.slug}`);
+}
+for (const issue of manifest.news) {
+  paths.add(`/news/${issue.date}`);
 }
 for (const term of new Set(manifest.posts.flatMap((post) => post.categories))) {
   paths.add(`/categories/${encodeURIComponent(term)}`);

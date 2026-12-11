@@ -1,5 +1,5 @@
 import manifest from "./generated/content.json";
-import type { ContentManifest, Post } from "./types";
+import type { ContentManifest, NewsIssue, Post } from "./types";
 
 export const content = manifest as ContentManifest;
 
@@ -16,6 +16,14 @@ export function chronologicalPosts(): Post[] {
 
 export function findPost(slug: string): Post | undefined {
   return content.posts.find((post) => post.slug === slug);
+}
+
+export function newsIssues(): NewsIssue[] {
+  return [...content.news].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function findNewsIssue(date: string): NewsIssue | undefined {
+  return content.news.find((issue) => issue.date === date);
 }
 
 export function formatDate(date: string): string {

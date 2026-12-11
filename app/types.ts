@@ -29,8 +29,28 @@ export type Page = {
   plainText: string;
 };
 
+export type NewsSource = {
+  title: string;
+  publisher: string;
+  url: string;
+};
+
+export type NewsIssue = {
+  title: string;
+  date: string;
+  summary: string;
+  permalink: string;
+  html: string;
+  bodyHtml: string;
+  headings: Post["headings"];
+  plainText: string;
+  wordCount: number;
+  sources: NewsSource[];
+};
+
 export type ContentManifest = {
   generatedAt: string;
   posts: Post[];
+  news: NewsIssue[];
   about: Page;
 };

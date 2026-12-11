@@ -5,6 +5,7 @@ import matter from "gray-matter";
 const manifest = JSON.parse(await fs.readFile("app/generated/content.json", "utf8"));
 const postFiles = (await fs.readdir("content/posts")).filter((file) => file.endsWith(".md") && file !== "_index.md");
 const expected = new Set();
+const newsFiles = (await fs.readdir("content/news")).filter((file) => file.endsWith(".md"));
 
 for (const file of postFiles) {
   const source = await fs.readFile(path.join("content/posts", file), "utf8");
@@ -45,4 +46,18 @@ if (xibei.permalink !== "/journeys/xibei-73-days/" || xibei.layout !== "journey"
 if (!xibei.categories.includes("生活札记") || !xibei.series.includes("西北行")) {
   throw new Error("journey article taxonomy is incomplete");
 }
-console.log(`content test: ${expected.size} published posts present; drafts excluded`);
+if (manifest.news.length !== newsFiles.length) {
+  throw new Error(`expected ${newsFiles.length} news issues, found ${manifest.news.length}`);
+}
+for (const issue of manifest.news) {
+  if (!issue.date || !issue.title || !issue.summary || !issue.bodyHtml) {
+    throw new Error(`incomplete news issue: ${issue.date || "unknown"}`);
+  }
+  if (issue.permalink !== `/news/${issue.date}/`) {
+    throw new Error(`invalid news permalink: ${issue.date}`);
+  }
+  if (!issue.sources?.length || issue.sources.some((source) => !source.title || !source.url || !source.publisher)) {
+    throw new Error(`news sources missing: ${issue.date}`);
+  }
+}
+console.log(`content test: ${expected.size} published posts and ${manifest.news.length} news issues present; drafts excluded`);
