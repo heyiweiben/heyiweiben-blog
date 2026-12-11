@@ -1,9 +1,24 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const siteUrl = "https://heyiweiben.com";
 const out = path.resolve("build/client");
 const manifest = JSON.parse(await fs.readFile("app/generated/content.json", "utf8"));
+
+function sha256(value) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+let commit = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || "";
+if (!commit) {
+  try {
+    commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    commit = "unknown";
+  }
+}
 const contract = `<!--
 THESIS: 以当代山水承载“问题之下”的独立写作，拒绝个人品牌首页与卡片门户。
 OWN-WORLD: 雾米白纸面、深青墨文字、山林绿与暮色蓝山体、夕照橙细节；开放式编辑排版。
@@ -79,4 +94,12 @@ const urls = [
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((url) => `<url><loc>${siteUrl}/${url}</loc></url>`).join("")}</urlset>`;
 await fs.writeFile(path.join(out, "sitemap.xml"), sitemap, "utf8");
 
-console.log(`postbuild: ${manifest.posts.length} posts, ${manifest.news.length} news issues, RSS, sitemap, aliases and 404 ready`);
+const buildMeta = {
+  commit,
+  generatedAt: new Date().toISOString(),
+  newsDigest: sha256(JSON.stringify(news)),
+  newsDates: news.map((issue) => issue.date),
+};
+await fs.writeFile(path.join(out, "build-meta.json"), `${JSON.stringify(buildMeta, null, 2)}\n`, "utf8");
+
+console.log(`postbuild: ${manifest.posts.length} posts, ${manifest.news.length} news issues, RSS, sitemap, build metadata, aliases and 404 ready`);

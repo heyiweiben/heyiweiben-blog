@@ -10,10 +10,14 @@
   "scripts": {
     "content": "node scripts/prepare-post-images.mjs && node scripts/generate-content.mjs && node scripts/prepare-assets.mjs",
     "dev": "npm run content && react-router dev --host 127.0.0.1 --port 1313",
-    "build": "node scripts/clean-build.mjs && npm run content && react-router build && node scripts/postbuild.mjs",
+    "verify:content": "npm run content && node scripts/test-content.mjs",
+    "typecheck:code": "react-router typegen && tsc",
+    "build": "npm run verify:content && npm run typecheck:code && node scripts/clean-build.mjs && react-router build && node scripts/postbuild.mjs && node scripts/check-build.mjs",
     "check": "node scripts/check-build.mjs",
-    "typecheck": "npm run content && react-router typegen && tsc",
-    "test": "npm run content && node scripts/test-content.mjs"
+    "typecheck": "npm run content && npm run typecheck:code",
+    "test": "npm run verify:content",
+    "release:verify": "npm run build && git diff --check",
+    "verify:deployment": "node scripts/verify-deployment.mjs"
   },
   "dependencies": {
     "@react-router/node": "^7.7.1",

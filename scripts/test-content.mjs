@@ -7,6 +7,17 @@ const postFiles = (await fs.readdir("content/posts")).filter((file) => file.ends
 const expected = new Set();
 const newsFiles = (await fs.readdir("content/news")).filter((file) => file.endsWith(".md"));
 
+function dateOnly(value) {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value ?? "").slice(0, 10);
+}
+
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 for (const file of postFiles) {
   const source = await fs.readFile(path.join("content/posts", file), "utf8");
   const parsed = matter(source);
@@ -46,13 +57,60 @@ if (xibei.permalink !== "/journeys/xibei-73-days/" || xibei.layout !== "journey"
 if (!xibei.categories.includes("生活札记") || !xibei.series.includes("西北行")) {
   throw new Error("journey article taxonomy is incomplete");
 }
-if (manifest.news.length !== newsFiles.length) {
-  throw new Error(`expected ${newsFiles.length} news issues, found ${manifest.news.length}`);
+
+const publishedNews = [];
+const draftNews = [];
+for (const file of newsFiles) {
+  const source = await fs.readFile(path.join("content/news", file), "utf8");
+  const parsed = matter(source);
+  const fileDate = path.basename(file, path.extname(file));
+  const date = dateOnly(parsed.data.date ?? fileDate);
+  const record = { file, parsed, fileDate, date, body: parsed.content.trimStart() };
+  if (parsed.data.draft === true) draftNews.push(record);
+  else publishedNews.push(record);
 }
+
+if (manifest.news.length !== publishedNews.length) {
+  throw new Error(`expected ${publishedNews.length} public news issues, found ${manifest.news.length}`);
+}
+
+const dateOwners = new Map();
+for (const record of publishedNews) {
+  if (!isValidDate(record.fileDate)) throw new Error(`news filename must be YYYY-MM-DD.md: ${record.file}`);
+  if (record.date !== record.fileDate) throw new Error(`news date must match filename: ${record.file}`);
+  if (dateOwners.has(record.date)) {
+    throw new Error(`duplicate news date ${record.date}: ${dateOwners.get(record.date)} and ${record.file}`);
+  }
+  dateOwners.set(record.date, record.file);
+}
+
+const publicProcessPhrases = [
+  "已打开核验",
+  "已经打开核验",
+  "本轮主线",
+  "## 今日观察",
+  "对我们意味着什么",
+  "内部提醒",
+  "董事长办公室",
+  "董事长群",
+  "CURRENT-STRATEGY",
+  "CURRENT-PORTFOLIO",
+  "/Users/hehaoguo",
+  "你应该怎么做",
+  "建议你立即",
+];
+
+const manifestDates = new Set();
+const manifestPermalinks = new Set();
 for (const issue of manifest.news) {
   if (!issue.date || !issue.title || !issue.summary || !issue.bodyHtml) {
     throw new Error(`incomplete news issue: ${issue.date || "unknown"}`);
   }
+  if (!isValidDate(issue.date)) throw new Error(`invalid news date: ${issue.date}`);
+  if (manifestDates.has(issue.date)) throw new Error(`duplicate news date in manifest: ${issue.date}`);
+  manifestDates.add(issue.date);
+  if (manifestPermalinks.has(issue.permalink)) throw new Error(`duplicate news permalink: ${issue.permalink}`);
+  manifestPermalinks.add(issue.permalink);
   if (issue.permalink !== `/news/${issue.date}/`) {
     throw new Error(`invalid news permalink: ${issue.date}`);
   }
@@ -60,16 +118,47 @@ for (const issue of manifest.news) {
     throw new Error(`news sources missing: ${issue.date}`);
   }
 
-  const sourcePath = path.join("content/news", `${issue.date}.md`);
-  const source = await fs.readFile(sourcePath, "utf8");
-  const body = matter(source).content.trimStart();
-  if (!body.startsWith("## 今天怎么看")) {
+  const record = publishedNews.find((entry) => entry.date === issue.date);
+  if (!record) throw new Error(`news source file missing: ${issue.date}`);
+  if (!record.body.startsWith("## 今天怎么看")) {
     throw new Error(`news issue must open with 今天怎么看: ${issue.date}`);
   }
-  const publicProcessPhrases = ["已打开核验", "已经打开核验", "本轮主线", "## 今日观察", "对我们意味着什么"];
-  const leakedPhrase = publicProcessPhrases.find((phrase) => body.includes(phrase));
+  if ((record.body.match(/^## 今天怎么看\s*$/gm) ?? []).length !== 1) {
+    throw new Error(`news issue must contain exactly one 今天怎么看: ${issue.date}`);
+  }
+
+  const publicText = [
+    issue.title,
+    issue.summary,
+    record.body,
+    ...issue.sources.flatMap((source) => [source.title, source.publisher, source.url]),
+  ].join("\n");
+  const leakedPhrase = publicProcessPhrases.find((phrase) => publicText.includes(phrase));
   if (leakedPhrase) {
     throw new Error(`public news contains internal/report wording (${leakedPhrase}): ${issue.date}`);
   }
+
+  const sourceUrls = new Set();
+  for (const source of issue.sources) {
+    let url;
+    try {
+      url = new URL(source.url);
+    } catch {
+      throw new Error(`invalid news source URL (${source.url}): ${issue.date}`);
+    }
+    if (url.protocol !== "https:") throw new Error(`news source URL must use https (${source.url}): ${issue.date}`);
+    if (sourceUrls.has(source.url)) throw new Error(`duplicate news source URL (${source.url}): ${issue.date}`);
+    sourceUrls.add(source.url);
+    if (!record.body.includes(source.url)) {
+      throw new Error(`news source is not cited in body (${source.url}): ${issue.date}`);
+    }
+  }
 }
+
+for (const record of draftNews) {
+  if (!publishedNews.some((issue) => issue.date === record.date) && manifest.news.some((issue) => issue.date === record.date)) {
+    throw new Error(`draft news leaked into manifest: ${record.file}`);
+  }
+}
+
 console.log(`content test: ${expected.size} published posts and ${manifest.news.length} news issues present; drafts excluded`);
