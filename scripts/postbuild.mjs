@@ -57,7 +57,7 @@ const sorted = [...manifest.posts].sort((a, b) => b.date.localeCompare(a.date));
 const news = [...manifest.news].sort((a, b) => b.date.localeCompare(a.date));
 await fs.writeFile(path.join(out, "index.xml"), rss(sorted, "何以为本", `${siteUrl}/`, "在技术、商业与生活之间。"), "utf8");
 await fs.writeFile(path.join(out, "posts", "index.xml"), rss(sorted, "何以为本 · 文章", `${siteUrl}/posts/`, "全部公开文章"), "utf8");
-await fs.writeFile(path.join(out, "news", "index.xml"), rss(news, "何以为本 · 新闻", `${siteUrl}/news/`, "每日核验的科技、财经、政策与机会信号"), "utf8");
+await fs.writeFile(path.join(out, "news", "index.xml"), rss(news, "何以为本 · 新闻", `${siteUrl}/news/`, "每日整理的科技、财经、政策与产业变化"), "utf8");
 
 for (const [kind, field] of [["categories", "categories"], ["tags", "tags"], ["series", "series"]]) {
   const terms = [...new Set(sorted.flatMap((post) => post[field]))];

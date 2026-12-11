@@ -59,5 +59,17 @@ for (const issue of manifest.news) {
   if (!issue.sources?.length || issue.sources.some((source) => !source.title || !source.url || !source.publisher)) {
     throw new Error(`news sources missing: ${issue.date}`);
   }
+
+  const sourcePath = path.join("content/news", `${issue.date}.md`);
+  const source = await fs.readFile(sourcePath, "utf8");
+  const body = matter(source).content.trimStart();
+  if (!body.startsWith("## 今天怎么看")) {
+    throw new Error(`news issue must open with 今天怎么看: ${issue.date}`);
+  }
+  const publicProcessPhrases = ["已打开核验", "已经打开核验", "本轮主线", "## 今日观察", "对我们意味着什么"];
+  const leakedPhrase = publicProcessPhrases.find((phrase) => body.includes(phrase));
+  if (leakedPhrase) {
+    throw new Error(`public news contains internal/report wording (${leakedPhrase}): ${issue.date}`);
+  }
 }
 console.log(`content test: ${expected.size} published posts and ${manifest.news.length} news issues present; drafts excluded`);

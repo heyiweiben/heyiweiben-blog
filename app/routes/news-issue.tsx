@@ -51,7 +51,7 @@ export default function NewsIssue() {
         </ol>
       </aside>
       <nav className="article-close" aria-label="新闻结束">
-        <p>只发布已经核验的事实。</p>
+        <p>本期信息均附有原始来源。</p>
         <Link to="/news/">返回新闻列表</Link>
       </nav>
     </main>

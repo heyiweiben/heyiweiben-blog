@@ -115,7 +115,7 @@ function IndexPanel() {
             <span>文章</span><span>全部写作</span>
           </Link>
           <Link to="/news/" className="index-panel__link">
-            <span>新闻</span><span>每日核验</span>
+            <span>新闻</span><span>每日观察</span>
           </Link>
           <a href="/journeys/xibei-73-days/" className="index-panel__link">
             <span>旅程</span><span>西北行 · 73天</span>
