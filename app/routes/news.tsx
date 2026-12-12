@@ -22,7 +22,7 @@ export default function News() {
                 <span className="meta-unit">{issue.sources.length} 个原始来源</span>
               </div>
               <div>
-                <h2 className="title-balance"><Link to={issue.permalink} aria-label={issue.title}>{newsDisplayTitle(issue)}</Link></h2>
+                <h2 className="title-balance"><Link to={issue.permalink}>{newsDisplayTitle(issue)}</Link></h2>
                 <p>{issue.summary}</p>
               </div>
             </article>

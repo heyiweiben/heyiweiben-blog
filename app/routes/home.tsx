@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ArticleList } from "~/components/ArticleList";
 import { HeroLandscape } from "~/components/HeroLandscape";
-import { findPost } from "~/content";
+import { findPost, formatDate, newsDisplayTitle, newsIssues } from "~/content";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
@@ -16,7 +16,7 @@ export const meta: Route.MetaFunction = () => [
 
 const features = {
   primary: "why-restart-personal-blog",
-  secondary: ["after-ai-becomes-productive-force", "xibei-73-days"],
+  secondary: ["after-ai-becomes-productive-force", "wealth-is-not-a-reward-for-skill"],
 };
 
 function selectedPost(slug: string) {
@@ -26,9 +26,22 @@ function selectedPost(slug: string) {
 }
 
 export default function Home() {
+  const issue = newsIssues()[0];
   return (
     <main className="home-main" id="main-content" tabIndex={-1}>
       <HeroLandscape />
+      <section className="home-news site-frame" aria-labelledby="home-news-title">
+        <div className="home-news__inner">
+          <div className="home-news__meta">
+            <h2 id="home-news-title">每日新闻</h2>
+            {issue && <time dateTime={issue.date}>{formatDate(issue.date)}</time>}
+          </div>
+          {issue
+            ? <h3 className="title-balance"><Link to={issue.permalink}>{newsDisplayTitle(issue)}</Link></h3>
+            : <p>暂无公开新闻。</p>}
+          <Link className="home-news__archive" to="/news/">往期新闻</Link>
+        </div>
+      </section>
       <section id="writing" className="home-writing" aria-labelledby="writing-title">
         <div className="site-frame">
           <h2 id="writing-title">精选</h2>

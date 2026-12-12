@@ -51,11 +51,38 @@ test("site frame, skip target, closed drawer and editorial scale are prerendered
   for (const [, size] of css.matchAll(/\bfont-size:\s*([^;}]+)/g)) assert.match(size.trim(), /^(var\(--text-[\w-]+\)|inherit)$/);
 });
 
+test("home links the lead headline of the latest public news issue before selected writing", async () => {
+  const main = mainHtml(await builtPage());
+  const block = main.match(/<section\b[^>]*class="[^"]*\bhome-news\b[^"]*"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(block, "homepage news section is missing");
+  assert.ok(main.indexOf(block) < main.indexOf('id="writing"'));
+  const issue = chronological(manifest.news)[0];
+  assert.deepEqual(links(block), issue ? [issue.permalink, "/news/"] : ["/news/"]);
+  if (issue) {
+    assert.match(block, new RegExp(`<time\\b[^>]*datetime="${issue.date}"`, "i"));
+    const index = issue.headings.findIndex(({ depth, text }) => depth === 2 && text === "今日重点");
+    const lead = index >= 0 ? issue.headings[index + 1] : undefined;
+    if (lead?.depth === 3 && Array.from(lead.text).length <= 32) {
+      assert.ok(block.includes(escapeHtml(lead.text)));
+      assert.ok(mainHtml(await builtPage(issue.permalink)).includes(`>${escapeHtml(lead.text)}</h1>`));
+      assert.ok(mainHtml(await builtPage("/news/")).includes(`>${escapeHtml(lead.text)}</a>`));
+    }
+  }
+});
+
+test("roadbook is removed from the homepage body and footer, but remains in the site index", async () => {
+  const page = await builtPage();
+  const href = "/journeys/xibei-73-days/";
+  assert.ok(!links(mainHtml(page)).includes(href));
+  assert.ok(!links(page.match(/<footer\b[\s\S]*?<\/footer>/)[0]).includes(href));
+  assert.ok(links(page.match(/<dialog\b[\s\S]*?<\/dialog>/)[0]).includes(href));
+});
+
 test("home renders an explicit editorial lead and two summaries with original destinations", async () => {
   const items = rows(mainHtml(await builtPage()));
   assert.equal(items.length, 3);
   assert.match(items[0], /home-features__primary.*编辑精选/);
-  for (const [i, slug] of ["why-restart-personal-blog", "after-ai-becomes-productive-force", "xibei-73-days"].entries()) {
+  for (const [i, slug] of ["why-restart-personal-blog", "after-ai-becomes-productive-force", "wealth-is-not-a-reward-for-skill"].entries()) {
     const post = manifest.posts.find((entry) => entry.slug === slug);
     assert.deepEqual(links(items[i]), [post.permalink]);
     assert.ok(items[i].includes(escapeHtml(post.summary)), slug);
