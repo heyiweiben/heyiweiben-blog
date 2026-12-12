@@ -1,6 +1,7 @@
-.hero { min-height: clamp(0px, calc(100svh - var(--header-height) - 3rem), 84svh); display: grid; align-items: center; }
+.hero { min-height: clamp(0px, calc(100svh - var(--header-height) - 3rem), 84svh); display: grid; align-items: start; }
+.hero > picture, .hero__copy { grid-area: 1 / 1; }
 .hero::after { height: 12%; background: linear-gradient(transparent, var(--paper)); }
-.hero__copy { position: relative; z-index: 5; padding-block: var(--space-3); }
+.hero__copy { position: relative; z-index: 5; padding-block: clamp(2.75rem, 13svh, 8rem) var(--space-3); }
 .hero__copy h1 { margin: 0; font-size: var(--text-display); line-height: var(--line-display); font-weight: 680; letter-spacing: -.045em; }
 .hero__copy p { margin: var(--space-2) 0 0; font: var(--text-body)/var(--line-body) var(--serif); }
 .home-news__inner { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: baseline; gap: .4rem var(--space-2); border-block-start: 1px solid var(--line); padding-block: .75rem .45rem; }
