@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ArticleList } from "~/components/ArticleList";
 import { HeroLandscape } from "~/components/HeroLandscape";
-import { publishedPosts } from "~/content";
+import { findPost } from "~/content";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
@@ -14,18 +14,27 @@ export const meta: Route.MetaFunction = () => [
   { tagName: "link", rel: "canonical", href: "https://heyiweiben.com/" },
 ];
 
+const features = {
+  primary: "why-restart-personal-blog",
+  secondary: ["after-ai-becomes-productive-force", "xibei-73-days"],
+};
+
+function selectedPost(slug: string) {
+  const post = findPost(slug);
+  if (!post) throw new Error(`Home editorial choice is not public: ${slug}`);
+  return post;
+}
+
 export default function Home() {
-  const posts = publishedPosts().slice(0, 3);
   return (
-    <main className="home-main">
+    <main className="home-main" id="main-content" tabIndex={-1}>
       <HeroLandscape />
       <section id="writing" className="home-writing" aria-labelledby="writing-title">
-        <div className="home-writing__haze" aria-hidden="true" />
-        <div className="home-writing__heading">
+        <div className="site-frame">
           <h2 id="writing-title">精选</h2>
+          <ArticleList primary={selectedPost(features.primary)} secondary={features.secondary.map(selectedPost)} />
+          <Link className="text-link" to="/posts/">查看全部文章<span aria-hidden="true" /></Link>
         </div>
-        <ArticleList posts={posts} />
-        <Link className="text-link" to="/posts/">查看全部文章<span aria-hidden="true" /></Link>
       </section>
     </main>
   );

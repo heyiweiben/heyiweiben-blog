@@ -1,75 +1,63 @@
-import { useEffect, useState } from "react";
-import type { MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import type { Post } from "~/types";
 
-type ArticleTocProps = {
-  headings: Post["headings"];
-};
+const noHeadings: Post["headings"] = [];
 
-export function ArticleToc({ headings = [] }: ArticleTocProps) {
-  const [activeId, setActiveId] = useState(headings[0]?.id ?? "");
-
+export function ArticleToc({ headings = noHeadings, sectionsOnly = false }: {
+  headings?: Post["headings"]; sectionsOnly?: boolean;
+}) {
+  const entries = useMemo(() => sectionsOnly ? headings.filter(({ depth }) => depth === 2) : headings, [headings, sectionsOnly]);
+  const [activeId, setActiveId] = useState("");
   useEffect(() => {
-    if (!headings.length) return undefined;
+    if (!entries.length) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const line = window.innerHeight * .28;
+      let current = "";
+      for (const { id } of entries) {
+        const element = document.getElementById(id);
+        if (!element) continue;
+        if (element.getBoundingClientRect().top > line) break;
+        current = element.id;
+      }
+      setActiveId(current);
+    };
+    const queue = () => { if (!frame) frame = window.requestAnimationFrame(measure); };
+    const events = ["scroll", "resize", "hashchange", "pageshow"];
+    queue();
+    for (const event of events) window.addEventListener(event, queue, { passive: true });
+    return () => {
+      for (const event of events) window.removeEventListener(event, queue);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [entries]);
 
-    const hashId = decodeURIComponent(window.location.hash.slice(1));
-    if (headings.some((heading) => heading.id === hashId)) setActiveId(hashId);
+  if (!entries.length) return null;
 
-    const elements = headings
-      .map((heading) => document.getElementById(heading.id))
-      .filter((element): element is HTMLElement => Boolean(element));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]?.target.id) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "-18% 0px -68% 0px", threshold: [0, 1] },
-    );
-
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [headings]);
-
-  if (!headings.length) return null;
-
-  function goToHeading(event: MouseEvent<HTMLAnchorElement>, id: string) {
-    event.preventDefault();
-    setActiveId(id);
-    event.currentTarget.closest("details")?.removeAttribute("open");
-    window.history.pushState(null, "", `#${id}`);
-    document.getElementById(id)?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "start",
+  function closeAfterJump(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const details = event.currentTarget.closest("details");
+    if (!details) return;
+    window.requestAnimationFrame(() => {
+      details.open = false;
+      const destination = document.getElementById(id);
+      if (!destination) return;
+      destination.tabIndex = -1;
+      destination.focus({ preventScroll: true });
+      // Native hash navigation preserves history; realign after collapsing the list.
+      destination.scrollIntoView({ behavior: "instant", block: "start" });
     });
   }
 
-  const renderLinks = () => headings.map((heading) => (
-    <li className={`article-toc__item article-toc__item--level-${heading.depth}`} key={heading.id}>
-      <a
-        aria-current={activeId === heading.id ? "location" : undefined}
-        href={`#${heading.id}`}
-        onClick={(event) => goToHeading(event, heading.id)}
-      >
-        {heading.text}
-      </a>
+  const links = () => entries.map(({ id, text, depth }) => (
+    <li className={`article-toc__item article-toc__item--level-${depth}`} key={id}>
+      <a href={`#${encodeURIComponent(id)}`} aria-current={activeId === id ? "location" : undefined}
+        onClick={(event) => closeAfterJump(event, id)}>{text}</a>
     </li>
   ));
-
-  return (
-    <>
-      <nav className="article-toc" aria-label="本文目录">
-        <p className="article-toc__label">目录</p>
-        <ol>{renderLinks()}</ol>
-      </nav>
-      <details className="article-toc-mobile">
-        <summary>本文目录</summary>
-        <nav aria-label="本文目录">
-          <ol>{renderLinks()}</ol>
-        </nav>
-      </details>
-    </>
-  );
+  return <>
+    <nav className="article-toc" aria-label="本文目录"><p className="article-toc__label">目录</p><ol>{links()}</ol></nav>
+    <details className="article-toc-mobile"><summary>本文目录</summary><nav aria-label="本文目录"><ol>{links()}</ol></nav></details>
+  </>;
 }

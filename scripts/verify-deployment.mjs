@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { escapeHtml } from "./site-layout-fixtures.mjs";
 
 const siteUrl = process.env.SITE_URL || "https://heyiweiben.com";
 const date = process.argv[2];
@@ -63,8 +64,18 @@ const rssCount = rss.split(`<link>${absoluteUrl}</link>`).length - 1;
 const sitemapCount = sitemap.split(`<loc>${absoluteUrl}</loc>`).length - 1;
 const banned = ["已打开核验", "已经打开核验", "本轮主线", "今日观察", "对我们意味着什么", "内部提醒"];
 
-if (!indexHtml.includes(issue.title)) throw new Error("news index does not contain the expected issue title");
-if (!issueHtml.includes(issue.title)) throw new Error("news issue page does not contain the expected title");
+const titleAttribute = `data-issue-title="${escapeHtml(issue.title)}"`;
+const indexMain = indexHtml.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? "";
+const indexRow = [...indexMain.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].find(([row]) =>
+  row.split(">")[0].includes(titleAttribute))?.[0];
+if (!indexRow?.match(/<h2\b[^>]*>[\s\S]*?<\/h2>/)?.[0].includes(`href="${issue.permalink}"`)) {
+  throw new Error("news index does not contain the expected issue title and linked entry");
+}
+const masthead = issueHtml.match(/<header\b[^>]*class="news-masthead"[^>]*>[\s\S]*?<\/header>/)?.[0] ?? "";
+if (!masthead.split(">")[0].includes(titleAttribute) || !masthead.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1].trim() ||
+    !issueHtml.includes(`<title>${escapeHtml(issue.title)}｜何以为本</title>`)) {
+  throw new Error("news issue page does not contain the expected title and masthead");
+}
 if (!issueHtml.includes("今天怎么看")) throw new Error("news issue page does not contain 今天怎么看");
 if (banned.some((phrase) => issueHtml.includes(phrase))) throw new Error("news issue page contains blocked internal/report wording");
 if (!issueHtml.includes(`<link rel="canonical" href="${absoluteUrl}"`)) throw new Error("news issue canonical URL is incorrect");

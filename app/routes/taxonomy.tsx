@@ -1,9 +1,10 @@
 import { Link, useLocation, useParams } from "react-router";
 import { ArchiveView } from "~/components/ArchiveView";
-import { chronologicalPosts, uniqueTerms } from "~/content";
+import { ListPage } from "~/components/ListPage";
+import { chronologicalPosts, taxonomyLabels, termHref, uniqueTerms, type TaxonomyKind } from "~/content";
 import type { Route } from "./+types/taxonomy";
 
-function kindFromPath(pathname: string): "categories" | "tags" | "series" {
+function kindFromPath(pathname: string): TaxonomyKind {
   if (pathname.startsWith("/tags")) return "tags";
   if (pathname.startsWith("/series")) return "series";
   return "categories";
@@ -24,23 +25,17 @@ export default function Taxonomy() {
   const term = useParams().term ?? "";
   const posts = chronologicalPosts().filter((post) => post[kind].includes(term));
   const terms = uniqueTerms(kind);
-  if (!posts.length) {
-    return <main className="error-page"><h1>这个索引暂时没有公开文章。</h1><Link to="/posts/">返回全部文章</Link></main>;
-  }
+  const index = terms.indexOf(term);
+  const neighbors = index < 0 ? [] : [terms[index - 1], terms[index + 1]].filter(Boolean);
   return (
-    <main className="archive-page">
-      <div className="archive-page__haze" aria-hidden="true" />
-      <header className="page-intro page-intro--archive">
-        <h1>{term}</h1>
-        <p>与这个词有关的公开文章。</p>
-      </header>
-      <nav className="term-filter" aria-label="切换索引">
-        <Link to="/posts/">全部</Link>
-        {terms.map((item) => (
-          <Link key={item} to={`/${kind}/${encodeURIComponent(item)}/`} aria-current={item === term ? "page" : undefined}>{item}</Link>
-        ))}
+    <ListPage title={term || taxonomyLabels[kind]} description="与这个词有关的公开文章。" landscape>
+      <nav className="term-context" aria-label="索引上下文">
+        <Link to="/posts/">全部文章</Link>
+        <Link to={`/${kind}/`}>返回{taxonomyLabels[kind]}索引</Link>
+        {term && <span aria-current="page">{term}</span>}
+        {neighbors.map((item) => <Link key={item} to={termHref(kind, item)}>{item}</Link>)}
       </nav>
-      <ArchiveView posts={posts} />
-    </main>
+      {posts.length ? <ArchiveView posts={posts} /> : <p className="empty-state">这个索引暂时没有公开文章。</p>}
+    </ListPage>
   );
 }

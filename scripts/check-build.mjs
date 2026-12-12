@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import matter from "gray-matter";
 
@@ -113,4 +114,5 @@ for (const draft of draftNews) {
   }
 }
 
+execFileSync(process.execPath, ["--test", "scripts/test-site-layout.mjs"], { stdio: "inherit" });
 console.log(`build check: ${manifest.posts.length} posts, ${manifest.news.length} news issues, ${htmlFiles.length} HTML files, internal links valid, drafts absent`);

@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import { ArticleToc } from "~/components/ArticleToc";
+import { RecoveryPage } from "~/components/RecoveryPage";
 import { findPost, formatDate } from "~/content";
 import type { Route } from "./+types/article";
 
@@ -23,27 +24,27 @@ export const meta: Route.MetaFunction = ({ params }) => {
 export default function Article() {
   const post = findPost(useParams().slug ?? "");
   if (!post) {
-    return <main className="error-page"><h1>这篇文章没有公开。</h1><Link to="/posts/">返回全部文章</Link></main>;
+    return <RecoveryPage title="这篇文章没有公开。" />;
   }
   const headings = post.headings ?? [];
   return (
-    <main className="article-page">
+    <main className="article-page" id="main-content" tabIndex={-1}>
       <header className="article-hero">
         <div className="article-hero__haze" aria-hidden="true" />
-        <div className="article-hero__inner">
+        <div className="article-hero__inner reading-axis">
           <p className="article-hero__meta">
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
-            <span>{post.wordCount} 字</span>
+            <time className="meta-unit" dateTime={post.date}>{formatDate(post.date)}</time>
+            <span className="meta-unit">{post.wordCount} 字</span>
           </p>
-          <h1>{post.title}</h1>
+          <h1 className="title-balance">{post.title}</h1>
           <p className="article-hero__summary">{post.lead}</p>
         </div>
       </header>
-      <div className={headings.length ? "article-reading" : "article-reading article-reading--without-toc"}>
-        <ArticleToc headings={headings} />
-        <article className="prose" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+      <div className="reading-grid reading-axis">
+        <ArticleToc key={post.slug} headings={headings} />
+        <article className="prose reading-content" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
       </div>
-      <nav className="article-close" aria-label="文章结束">
+      <nav className="article-close reading-axis" aria-label="文章结束">
         <p>写于问题之下。</p>
         <Link to="/posts/">返回全部文章</Link>
       </nav>
