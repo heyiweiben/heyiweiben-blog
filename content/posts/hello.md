@@ -3,7 +3,7 @@ title: "我为什么要把个人博客重新捡起来"
 date: 2026-06-17
 draft: false
 summary: "在 AI 时代，尤其需要一个不依赖平台算法、长期积累判断和能力的地方。"
-categories: ["项目复盘"]
+categories: ["生活札记"]
 tags: ["个人博客", "AI时代", "长期主义", "知识资产", "项目复盘", "公开系统", "个人成长"]
 slug: "why-restart-personal-blog"
 aliases: ["/posts/hello/"]
