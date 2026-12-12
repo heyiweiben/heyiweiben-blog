@@ -3,13 +3,6 @@ import type { ContentManifest, NewsIssue, Post } from "./types";
 
 export const content = manifest as ContentManifest;
 
-export function publishedPosts(): Post[] {
-  return [...content.posts].sort((a, b) => {
-    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-    return b.date.localeCompare(a.date);
-  });
-}
-
 export function chronologicalPosts(): Post[] {
   return [...content.posts].sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -35,7 +28,25 @@ export function formatDate(date: string): string {
   }).format(new Date(`${date}T00:00:00+08:00`));
 }
 
-export function uniqueTerms(key: "categories" | "tags" | "series"): string[] {
+export function newsDisplayTitle(issue: Pick<NewsIssue, "title" | "date" | "headings">): string {
+  const leadSection = issue.headings.findIndex(({ depth, text }) => depth === 2 && text === "今日重点");
+  const lead = leadSection >= 0 ? issue.headings[leadSection + 1] : undefined;
+  if (lead?.depth === 3 && Array.from(lead.text).length <= 32) return lead.text;
+  for (const date of [formatDate(issue.date), issue.date]) {
+    const suffix = `｜${date}`;
+    if (issue.title.endsWith(suffix) && issue.title.length > suffix.length) return issue.title.slice(0, -suffix.length);
+  }
+  return issue.title;
+}
+
+export type TaxonomyKind = "categories" | "tags" | "series";
+export const taxonomyLabels = { categories: "分类", tags: "标签", series: "系列" } satisfies Record<TaxonomyKind, string>;
+
+export function termHref(kind: TaxonomyKind, term: string): string {
+  return `/${kind}/${encodeURIComponent(term)}/`;
+}
+
+export function uniqueTerms(key: TaxonomyKind): string[] {
   return [...new Set(content.posts.flatMap((post) => post[key]))].sort((a, b) =>
     a.localeCompare(b, "zh-CN"),
   );

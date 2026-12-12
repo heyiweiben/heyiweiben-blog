@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router";
 import { ArticleToc } from "~/components/ArticleToc";
-import { findNewsIssue, formatDate } from "~/content";
+import { RecoveryPage } from "~/components/RecoveryPage";
+import { findNewsIssue, formatDate, newsDisplayTitle } from "~/content";
 import type { Route } from "./+types/news-issue";
 
 export const meta: Route.MetaFunction = ({ params }) => {
@@ -23,26 +24,25 @@ export const meta: Route.MetaFunction = ({ params }) => {
 export default function NewsIssue() {
   const issue = findNewsIssue(useParams().date ?? "");
   if (!issue) {
-    return <main className="error-page"><h1>这期新闻没有公开。</h1><Link to="/news/">返回新闻列表</Link></main>;
+    return <RecoveryPage title="这期新闻没有公开。" news />;
   }
   return (
-    <main className="article-page news-issue">
-      <header className="article-hero news-issue__hero">
-        <div className="article-hero__haze" aria-hidden="true" />
-        <div className="article-hero__inner">
+    <main className="article-page news-issue" id="main-content" tabIndex={-1}>
+      <header className="news-masthead" data-issue-title={issue.title}>
+        <div className="reading-axis">
           <p className="article-hero__meta">
-            <time dateTime={issue.date}>{formatDate(issue.date)}</time>
-            <span>{issue.sources.length} 个原始来源</span>
+            <time className="meta-unit" dateTime={issue.date}>{formatDate(issue.date)}</time>
+            <span className="meta-unit">{issue.sources.length} 个原始来源</span>
           </p>
-          <h1>{issue.title}</h1>
-          <p className="article-hero__summary">{issue.summary}</p>
+          <h1 className="title-balance">{newsDisplayTitle(issue)}</h1>
+          <p className="news-masthead__summary">{issue.summary}</p>
         </div>
       </header>
-      <div className="article-reading">
-        <ArticleToc headings={issue.headings} />
-        <article className="prose news-prose" dangerouslySetInnerHTML={{ __html: issue.bodyHtml }} />
+      <div className="reading-grid reading-axis">
+        <ArticleToc key={issue.date} headings={issue.headings} sectionsOnly />
+        <article className="prose news-prose reading-content" dangerouslySetInnerHTML={{ __html: issue.bodyHtml }} />
       </div>
-      <aside className="news-sources" aria-labelledby="news-sources-title">
+      <aside className="news-sources reading-axis" aria-labelledby="news-sources-title">
         <h2 id="news-sources-title">本期来源</h2>
         <ol>
           {issue.sources.map((source) => (
@@ -50,7 +50,7 @@ export default function NewsIssue() {
           ))}
         </ol>
       </aside>
-      <nav className="article-close" aria-label="新闻结束">
+      <nav className="article-close reading-axis" aria-label="新闻结束">
         <Link to="/news/">返回新闻列表</Link>
       </nav>
     </main>

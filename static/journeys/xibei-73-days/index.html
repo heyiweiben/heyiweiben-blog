@@ -56,11 +56,26 @@ main{padding:44px 20px 0}.intro{font-family:Georgia,"Songti SC",serif;font-size:
 .journey-nav{margin:0 -20px;padding:22px 24px 40px;background:#17201f;color:#cfd6d3;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;border-top:1px solid rgba(23,32,31,.12)}.journey-nav a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.28);padding-bottom:2px}.journey-nav .back{margin-left:auto;color:#a9b6b2}
 a:focus-visible,.amap-open:focus-visible{outline:3px solid var(--sand);outline-offset:4px}
 @media(min-width:620px){main{padding-left:54px;padding-right:54px}.stats{grid-template-columns:repeat(4,1fr)}.interlude,.ending,.roadbook,.journey-nav{margin-left:-54px;margin-right:-54px}.interlude,.ending{padding-left:58px;padding-right:58px}.roadbook,.journey-nav{padding-left:58px;padding-right:58px}.hero{padding:46px 54px}.ledger{padding:32px}.chapter{padding:42px 0}.chapter-photos{grid-template-columns:1fr 1fr;gap:10px}@media(prefers-reduced-motion:no-preference){.hero-main{animation:rise .8s ease both}@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}}
+}
 @media print{body{background:#fff}.page{width:100%}.hero{min-height:600px}.journey-nav{display:none}}
+.journey-context{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:.65rem clamp(20px,5vw,54px);color:var(--paper);background:var(--ink);font-size:.875rem}
+.journey-context a,.journey-nav a,.hero h1{overflow-wrap:anywhere}
+.journey-contents ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem;margin:0 0 1rem;padding:0;list-style:none;border-block-start:1px solid var(--line)}
+.journey-contents a{display:grid;align-content:center;min-height:48px;padding:.4rem 0;border-block-end:1px solid var(--line);overflow-wrap:anywhere}
+.chapter[id]{scroll-margin-block-start:1rem}
+@media(width < 480px){.journey-contents ol{grid-template-columns:minmax(0,1fr)}.amap-open{flex-wrap:wrap;gap:.25rem}.hero-meta .pill{white-space:normal;max-width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js picture img{transition:none}}
+@media print{.journey-context,.journey-contents{display:none}}
 </style>
 </head>
 <body>
 <div class="page">
+<nav class="journey-context" aria-label="旅程与主站">
+  <a href="/">何以为本</a>
+  <span>旅程</span>
+  <a href="/series/%E8%A5%BF%E5%8C%97%E8%A1%8C/">西北行系列</a>
+  <a href="/posts/">全部文章</a>
+</nav>
 <header class="hero">
   <div class="eyebrow">A FAMILY ROAD TRIP · 2026</div>
   <div class="hero-main">
@@ -92,7 +107,17 @@ a:focus-visible,.amap-open:focus-visible{outline:3px solid var(--sand);outline-o
     <h2 class="section-title">我们把秋天，走成了一条路</h2>
     <p class="section-note">路线不是一条预先画死的线。天气、道路、孩子的状态和一家人的体力，一起决定了我们第二天去哪里。</p>
 
-    <article class="chapter">
+    <nav class="journey-contents" aria-label="六段旅程目录">
+      <ol>
+        <li><a href="#chapter-01">01 先把家留在身后</a></li>
+        <li><a href="#chapter-02">02 赶上北疆最好的秋天</a></li>
+        <li><a href="#chapter-03">03 在封路前，走完整条独库</a></li>
+        <li><a href="#chapter-04">04 南疆不是经过，是生活</a></li>
+        <li><a href="#chapter-05">05 从火焰山，走回河西走廊</a></li>
+        <li><a href="#chapter-06">06 最后一段，是回家的路</a></li>
+      </ol>
+    </nav>
+    <article class="chapter" id="chapter-01" tabindex="-1">
       <div class="chapter-head"><div class="num">01</div><div><h3>先把家留在身后</h3><div class="date">9/12—9/20 · 重庆至乌鲁木齐</div></div></div>
       <div class="route"><span class="nb">重庆 →</span> <span class="nb">陇南 →</span> <span class="nb">兰州 →</span> <span class="nb">永登 →</span> <span class="nb">张掖 →</span> <span class="nb">哈密 →</span> <span class="nb">东天山 →</span> <span class="nb">巴里坤 →</span> <span class="nb">乌鲁木齐</span></div>
       <p class="story">出发第一天就开到深夜。我们一路做饭、补能、保养车辆，经河西走廊向西。进疆后没有照原计划直奔吐鲁番，而是临时翻过东天山去了巴里坤。真正的长途旅行，从接受变化开始。</p>
@@ -102,7 +127,7 @@ a:focus-visible,.amap-open:focus-visible{outline:3px solid var(--sand);outline-o
       <p class="moment">“计划给方向，日子自己决定速度。”</p>
     </article>
 
-    <article class="chapter">
+    <article class="chapter" id="chapter-02" tabindex="-1">
       <div class="chapter-head"><div class="num">02</div><div><h3>赶上北疆最好的秋天</h3><div class="date">9/21—10/2 · 乌鲁木齐至独山子</div></div></div>
       <div class="route"><span class="nb">乌鲁木齐 →</span> <span class="nb">五彩湾 →</span> <span class="nb">可可托海 →</span> <span class="nb">阿勒泰 →</span> <span class="nb">禾木 →</span> <span class="nb">喀纳斯 →</span> <span class="nb">布尔津 →</span> <span class="nb">五彩滩 →</span> <span class="nb">乌尔禾 →</span> <span class="nb">独山子</span></div>
       <p class="story">额尔齐斯河谷已经入秋，阿禾公路把我们带进禾木。到了喀纳斯，我们放弃观鱼台和白哈巴，把体力留给孩子，也留给三湾的第二次徒步。少看两个“必打卡”，并没有让旅程少一点。</p>
@@ -113,7 +138,7 @@ a:focus-visible,.amap-open:focus-visible{outline:3px solid var(--sand);outline-o
       <p class="moment">“我们不是赶到风景里，而是一起走进风景里。”</p>
     </article>
 
-    <article class="chapter">
+    <article class="chapter" id="chapter-03" tabindex="-1">
       <div class="chapter-head"><div class="num">03</div><div><h3>在封路前，走完整条独库</h3><div class="date">10/3—10/5 · 独山子至库车</div></div></div>
       <div class="route"><span class="nb">独山子 →</span> <span class="nb">乔尔玛 →</span> <span class="nb">那拉提 →</span> <span class="nb">巴音布鲁克 →</span> <span class="nb">铁力买提达坂 →</span> <span class="nb">库车</span></div>
       <p class="story">雪、冰雹、大雾和临时管制轮番出现。我们跟着现场路况一点点向前，在巴音布鲁克看九曲十八弯，第二天翻过铁力买提达坂，从北疆走进南疆。三天不长，却像穿过了几个季节。</p>
@@ -126,7 +151,7 @@ a:focus-visible,.amap-open:focus-visible{outline:3px solid var(--sand);outline-o
 
     <aside class="interlude"><p>旅行到后来，景点只是坐标。真正留下来的，是菜市场、停车场、服务区，是一家人怎么吃饭、洗衣、睡觉，怎么在陌生地方继续过自己的日子。</p><small>—— 南疆慢生活，2026年10月</small></aside>
 
-    <article class="chapter">
+    <article class="chapter" id="chapter-04" tabindex="-1">
       <div class="chapter-head"><div class="num">04</div><div><h3>南疆不是经过，是生活</h3><div class="date">10/6—10/25 · 库车至托克逊</div></div></div>
       <div class="route"><span class="nb">库车 →</span> <span class="nb">阿克苏 →</span> <span class="nb">温宿 →</span> <span class="nb">喀什 →</span> <span class="nb">白沙湖 →</span> <span class="nb">塔县 →</span> <span class="nb">莎车 →</span> <span class="nb">泽普 →</span> <span class="nb">叶城 →</span> <span class="nb">和田 →</span> <span class="nb">民丰 →</span> <span class="nb">塔中 →</span> <span class="nb">轮台 →</span> <span class="nb">库尔勒 →</span> <span class="nb">托克逊</span></div>
       <p class="story">我们在喀什看古城，也沿中巴友谊路上到帕米尔；在莎车听十二木卡姆，在和田连续住了三天。后来穿越塔克拉玛干沙漠公路，长路、日照、饮水和电量都必须提前安排。南疆最难忘的，不只是辽阔，还有生活本身。</p>
@@ -137,7 +162,7 @@ a:focus-visible,.amap-open:focus-visible{outline:3px solid var(--sand);outline-o
       <p class="moment">“停下来，才看见一个地方真正的样子。”</p>
     </article>
 
-    <article class="chapter">
+    <article class="chapter" id="chapter-05" tabindex="-1">
       <div class="chapter-head"><div class="num">05</div><div><h3>从火焰山，走回河西走廊</h3><div class="date">10/26—11/8 · 吐鲁番至中卫</div></div></div>
       <div class="route"><span class="nb">吐鲁番 →</span> <span class="nb">鄯善 →</span> <span class="nb">哈密 →</span> <span class="nb">敦煌 →</span> <span class="nb">玉门关 →</span> <span class="nb">瓜州 →</span> <span class="nb">嘉峪关 →</span> <span class="nb">肃南 →</span> <span class="nb">张掖 →</span> <span class="nb">武威 →</span> <span class="nb">中卫</span></div>
       <p class="story">火焰山、库木塔格沙漠、莫高窟、玉门关、嘉峪关……课本里的名字开始一一出现在车窗外。施工和过境管控让旧路线几次作废，我们就按真实可走的路继续。历史并不只在景区里，也在沿途每一段地名里。</p>
@@ -148,7 +173,7 @@ a:focus-visible,.amap-open:focus-visible{outline:3px solid var(--sand);outline-o
       <p class="moment">“从敦煌出来以后，风里仿佛都有时间。”</p>
     </article>
 
-    <article class="chapter">
+    <article class="chapter" id="chapter-06" tabindex="-1">
       <div class="chapter-head"><div class="num">06</div><div><h3>最后一段，是回家的路</h3><div class="date">11/9—11/23 · 中卫至重庆</div></div></div>
       <div class="route"><span class="nb">中卫 →</span> <span class="nb">银川 →</span> <span class="nb">包头 →</span> <span class="nb">库布齐 →</span> <span class="nb">鄂尔多斯 →</span> <span class="nb">延安 →</span> <span class="nb">黄帝陵 →</span> <span class="nb">西安 →</span> <span class="nb">秦岭 →</span> <span class="nb">宁陕 →</span> <span class="nb">汉中 →</span> <span class="nb">重庆</span></div>
       <p class="story">在包头停了六天，把身体和生活都重新收拾好。之后沿内蒙古、陕北一路南下，走过延安、黄帝陵和西安，再翻越秦岭。11月23日22:26，我们回到重庆。进门后做了一顿晚饭，73天就这样落回日常。</p>
@@ -197,6 +222,7 @@ a:focus-visible,.amap-open:focus-visible{outline:3px solid var(--sand);outline-o
 
   <nav class="journey-nav" aria-label="站内导航">
     <a href="/">何以为本 · 首页</a>
+    <a href="/series/%E8%A5%BF%E5%8C%97%E8%A1%8C/">西北行系列</a>
     <a href="/posts/">全部文章</a>
     <a href="/about/">关于</a>
     <a href="/posts/yunnan-return-notes/">上一程：云南</a>

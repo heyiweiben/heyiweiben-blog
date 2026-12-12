@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ArchiveView } from "~/components/ArchiveView";
-import { chronologicalPosts, uniqueTerms } from "~/content";
+import { ListPage } from "~/components/ListPage";
+import { chronologicalPosts, termHref, uniqueTerms } from "~/content";
 import type { Route } from "./+types/archive";
 
 export const meta: Route.MetaFunction = () => [
@@ -12,20 +13,13 @@ export const meta: Route.MetaFunction = () => [
 export default function Archive() {
   const posts = chronologicalPosts();
   const categories = uniqueTerms("categories");
-  return (
-    <main className="archive-page">
-      <div className="archive-page__haze" aria-hidden="true" />
-      <header className="page-intro page-intro--archive">
-        <h1>文章</h1>
-        <p>按时间，回到问题发生的地方。</p>
-      </header>
-      <nav className="term-filter" aria-label="按分类查看">
-        <Link to="/posts/" aria-current="page">全部</Link>
-        {categories.map((category) => (
-          <Link key={category} to={`/categories/${encodeURIComponent(category)}/`}>{category}</Link>
-        ))}
-      </nav>
-      <ArchiveView posts={posts} />
-    </main>
-  );
+  const filters = <nav className="term-filter" aria-label="按分类查看">
+    <Link to="/posts/" aria-current="page">全部</Link>
+    {categories.map((category) => <Link key={category} to={termHref("categories", category)}>{category}</Link>)}
+  </nav>;
+  return <ListPage title="文章" description="按时间，回到问题发生的地方。" landscape>
+    <div className="archive-filter-wide">{filters}</div>
+    <details className="archive-filter"><summary>按分类查看</summary>{filters}</details>
+    <ArchiveView posts={posts} />
+  </ListPage>;
 }

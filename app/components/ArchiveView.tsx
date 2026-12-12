@@ -12,11 +12,11 @@ export function ArchiveView({ posts }: { posts: Post[] }) {
           <div className="archive-year__rows">
             {posts.filter((post) => post.date.startsWith(year)).map((post) => (
               <article className="archive-entry" key={post.slug}>
-                <time dateTime={post.date}>{formatDate(post.date).replace(`${year}年`, "")}</time>
-                <h3>{post.layout === "journey"
+                <time className="meta-unit" dateTime={post.date}>{formatDate(post.date).replace(`${year}年`, "")}</time>
+                <h3 className="title-balance">{post.layout === "journey"
                   ? <a href={post.permalink}>{post.title}</a>
                   : <Link to={post.permalink}>{post.title}</Link>}</h3>
-                <p>{post.categories[0] ?? "随笔"}</p>
+                <p className="archive-entry__category">{post.categories[0] ?? "随笔"}</p>
               </article>
             ))}
           </div>
