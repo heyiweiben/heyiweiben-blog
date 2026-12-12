@@ -12,21 +12,19 @@
 .home-news__inner h3 a:hover { text-decoration: underline; }
 .home-news__inner p { margin: 0; color: var(--ink-soft); }
 .home-news__archive { display: inline-flex; align-items: center; min-height: 44px; justify-self: end; font: var(--text-ui)/var(--line-ui) var(--sans); }
-.home-writing { padding-block: var(--space-2) var(--space-5); }
+.home-writing { padding-block: var(--space-3) var(--space-4); }
 .home-writing h2 { margin: 0 0 var(--space-2); font-size: var(--text-meta); line-height: var(--line-meta); letter-spacing: .09em; }
-.home-features { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); border-block: 1px solid var(--line); }
-.home-features article { padding-block: var(--space-3); min-width: 0; }
-.home-features__primary { padding-inline-end: var(--space-3); }
-.home-features__support { border-inline-start: 1px solid var(--line); padding-inline-start: var(--space-3); }
-.home-features__secondary + .home-features__secondary { border-block-start: 1px solid var(--line); }
-.home-features h3 { margin: .4rem 0; font-size: var(--text-list); line-height: var(--line-list); font-weight: 640; }
-.home-features__primary h3 { max-width: 25em; font-size: var(--text-home-lead); line-height: var(--line-section); letter-spacing: -.025em; }
-.home-features__meta { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: 0; font-size: var(--text-meta); line-height: var(--line-meta); color: var(--ink-soft); }
-.home-features__summary { max-width: var(--frame-reading); margin: .45rem 0 0; font: var(--text-body)/var(--line-body) var(--serif); color: var(--ink-soft); }
-.home-features__primary .home-features__summary { text-wrap: balance; }
-.home-features__secondary .home-features__summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.home-features h3 a, .archive-entry h3 a, .news-list h2 a, .term-index-list h2 a { text-decoration: none; }
-.home-features a:active, .archive-entry a:active, .news-list a:active, .term-context a:active { position: relative; top: 1px; }
+.home-updates { list-style: none; margin: 0; padding: 0; }
+.home-updates li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; gap: .2rem var(--space-2); border-block-start: 1px solid var(--line); padding-block: .75rem; }
+.home-updates time { color: var(--ink-soft); font: var(--text-meta)/var(--line-meta) var(--sans); }
+.home-updates a, .home-reading h3 { font: 640 var(--text-list)/var(--line-list) var(--sans); }
+.home-reading { padding-block-start: 0; }
+.home-reading > .site-frame { border-block-start: 1px solid var(--line); padding-block-start: var(--space-3); }
+.home-reading h3 { margin: 0; }
+.home-reading p { max-width: var(--frame-reading); margin: .45rem 0 0; color: var(--ink-soft); font: var(--text-body)/var(--line-body) var(--serif); }
+.home-updates a, .home-reading h3 a, .archive-entry h3 a, .news-list h2 a, .term-index-list h2 a { text-decoration: none; }
+.home-updates a:hover, .home-reading h3 a:hover { text-decoration: underline; }
+.archive-entry a:active, .news-list a:active, .term-context a:active { position: relative; top: 1px; }
 .text-link { display: inline-flex; align-items: center; gap: 1rem; margin-top: var(--space-3); font-size: var(--text-ui); font-weight: 620; text-decoration: none; }
 .text-link span { width: 3rem; height: 1px; background: var(--coral); }
 .list-page { position: relative; isolation: isolate; overflow-x: clip; }
@@ -61,9 +59,7 @@
   .home-news__inner { grid-template-columns: minmax(0, 1fr) max-content; gap: .2rem .65rem; }
   .home-news__inner :is(h3, p) { grid-column: 1 / -1; }
   .home-news__archive { grid-column: 2; grid-row: 1; }
-  .home-features, .archive-year, .news-list__item, .term-index-list:not(.term-index-list--tags) { grid-template-columns: minmax(0, 1fr); }
-  .home-features__primary, .home-features__support { padding-inline: 0; border-inline: 0; }
-  .home-features__support { border-block-start: 1px solid var(--line); }
+  .home-updates li, .archive-year, .news-list__item, .term-index-list:not(.term-index-list--tags) { grid-template-columns: minmax(0, 1fr); }
   .archive-filter-wide { display: none; }
   .archive-filter { display: block; }
   .archive-filter summary { cursor: pointer; min-height: 44px; align-content: center; font-size: var(--text-ui); }

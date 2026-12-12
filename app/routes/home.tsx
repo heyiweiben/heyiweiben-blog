@@ -1,7 +1,6 @@
 import { Link } from "react-router";
-import { ArticleList } from "~/components/ArticleList";
 import { HeroLandscape } from "~/components/HeroLandscape";
-import { findPost, formatDate, newsDisplayTitle, newsIssues } from "~/content";
+import { chronologicalPosts, findPost, formatDate, newsDisplayTitle, newsIssues } from "~/content";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
@@ -14,19 +13,12 @@ export const meta: Route.MetaFunction = () => [
   { tagName: "link", rel: "canonical", href: "https://heyiweiben.com/" },
 ];
 
-const features = {
-  primary: "why-restart-personal-blog",
-  secondary: ["after-ai-becomes-productive-force", "wealth-is-not-a-reward-for-skill"],
-};
-
-function selectedPost(slug: string) {
-  const post = findPost(slug);
-  if (!post) throw new Error(`Home editorial choice is not public: ${slug}`);
-  return post;
-}
+const recommendedSlug = "why-restart-personal-blog";
 
 export default function Home() {
   const issue = newsIssues()[0];
+  const recommended = findPost(recommendedSlug);
+  const latest = chronologicalPosts().filter((post) => post.layout !== "journey" && post.slug !== recommendedSlug).slice(0, 3);
   return (
     <main className="home-main" id="main-content" tabIndex={-1}>
       <HeroLandscape />
@@ -44,11 +36,25 @@ export default function Home() {
       </section>
       <section id="writing" className="home-writing" aria-labelledby="writing-title">
         <div className="site-frame">
-          <h2 id="writing-title">精选</h2>
-          <ArticleList primary={selectedPost(features.primary)} secondary={features.secondary.map(selectedPost)} />
+          <h2 id="writing-title">最新更新</h2>
+          {latest.length ? <ul className="home-updates">
+            {latest.map((post) => <li key={post.slug}>
+              <time dateTime={post.date}>{formatDate(post.date)}</time>
+              <Link className="title-balance" to={post.permalink}>{post.title}</Link>
+            </li>)}
+          </ul> : <p className="empty-state">暂无其他文章。</p>}
           <Link className="text-link" to="/posts/">查看全部文章<span aria-hidden="true" /></Link>
         </div>
       </section>
+      {recommended && <section id="recommended" className="home-writing home-reading" aria-labelledby="reading-title">
+        <div className="site-frame">
+          <h2 id="reading-title">推荐阅读</h2>
+          <article>
+            <h3 className="title-balance"><Link to={recommended.permalink}>{recommended.title}</Link></h3>
+            <p>{recommended.summary}</p>
+          </article>
+        </div>
+      </section>}
     </main>
   );
 }
