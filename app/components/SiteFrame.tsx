@@ -75,7 +75,10 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <div className="site-footer__links">
         <nav aria-label="页脚导航"><Link to="/posts/">文章</Link><Link to="/news/">每日新闻</Link>
           {!isHome && <a href="/journeys/xibei-73-days/">向西北去，万里共秋光 · 73天路书</a>}</nav>
-        <a href="mailto:heyiweiben@gmail.com">heyiweiben@gmail.com</a>
+        <p className="site-footer__contact">
+          <a href="https://github.com/heyiweiben/" target="_blank" rel="me noopener">GitHub</a>
+          <a href="mailto:heyiweiben@gmail.com">heyiweiben@gmail.com</a>
+        </p>
       </div>
     </div></footer>
   </div>;
