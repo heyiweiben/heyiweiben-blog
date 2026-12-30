@@ -120,11 +120,42 @@ for (const issue of manifest.news) {
 
   const record = publishedNews.find((entry) => entry.date === issue.date);
   if (!record) throw new Error(`news source file missing: ${issue.date}`);
-  if (!record.body.startsWith("## 今天怎么看")) {
-    throw new Error(`news issue must open with 今天怎么看: ${issue.date}`);
-  }
-  if ((record.body.match(/^## 今天怎么看\s*$/gm) ?? []).length !== 1) {
-    throw new Error(`news issue must contain exactly one 今天怎么看: ${issue.date}`);
+  if (issue.legacySections) {
+    if (!record.body.startsWith("## 今天怎么看")) {
+      throw new Error(`news issue must open with 今天怎么看: ${issue.date}`);
+    }
+    if ((record.body.match(/^## 今天怎么看\s*$/gm) ?? []).length !== 1) {
+      throw new Error(`news issue must contain exactly one 今天怎么看: ${issue.date}`);
+    }
+  } else {
+    const blocks = record.body.trim().split(/\r?\n[ \t]*\r?\n+/);
+    const titles = new Set([issue.title.trim()]);
+    const cited = new Set();
+    if (![3, 5, 7].includes(blocks.length) || /今天怎么看|今日重点|今日观察|今日点评|午后特别版/.test([issue.title, issue.summary, record.body].join("\n"))) {
+      throw new Error("news must contain 2–4 direct stories with no digest sections: " + issue.date);
+    }
+    for (const [i, block] of blocks.entries()) {
+      if (i % 2) {
+        const title = block.match(/^## ([^#\r\n].*)$/)?.[1].trim();
+        if (!title || titles.has(title) || /^(目录|导读|今日新闻|今日看点|重点新闻)$/.test(title)) {
+          throw new Error("expected a unique story headline: " + issue.date);
+        }
+        titles.add(title);
+        continue;
+      }
+      const refs = [...block.matchAll(/\[(\d+)\]\((https:\/\/[^)\s]+)\)/g)];
+      if (/^\s*(?:#|[-*+]\s|\d+[.、]\s)/m.test(block) || (block.match(/[\u4e00-\u9fff]/g) ?? []).length < 20 ||
+          !refs.length || refs.length !== (block.match(/https?:\/\//gi) ?? []).length) {
+        throw new Error("expected a story paragraph with inline sources: " + issue.date);
+      }
+      for (const [, number, url] of refs) {
+        if (String(Number(number)) !== number || issue.sources[Number(number) - 1]?.url !== url) {
+          throw new Error("citation does not match numbered source: " + issue.date);
+        }
+        cited.add(url);
+      }
+    }
+    if (cited.size !== issue.sources.length) throw new Error("uncited news source: " + issue.date);
   }
 
   const publicText = [

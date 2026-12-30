@@ -28,7 +28,8 @@ export function formatDate(date: string): string {
   }).format(new Date(`${date}T00:00:00+08:00`));
 }
 
-export function newsDisplayTitle(issue: Pick<NewsIssue, "title" | "date" | "headings">): string {
+export function newsDisplayTitle(issue: Pick<NewsIssue, "title" | "date" | "headings" | "legacySections">): string {
+  if (!issue.legacySections) return issue.title;
   const leadSection = issue.headings.findIndex(({ depth, text }) => depth === 2 && text === "今日重点");
   const lead = leadSection >= 0 ? issue.headings[leadSection + 1] : undefined;
   if (lead?.depth === 3 && Array.from(lead.text).length <= 32) return lead.text;

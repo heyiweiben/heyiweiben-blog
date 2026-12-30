@@ -76,7 +76,16 @@ if (!masthead.split(">")[0].includes(titleAttribute) || !masthead.match(/<h1\b[^
     !issueHtml.includes(`<title>${escapeHtml(issue.title)}｜何以为本</title>`)) {
   throw new Error("news issue page does not contain the expected title and masthead");
 }
-if (!issueHtml.includes("今天怎么看")) throw new Error("news issue page does not contain 今天怎么看");
+if (issue.legacySections) {
+  if (!issueHtml.includes("今天怎么看")) throw new Error("news issue page does not contain 今天怎么看");
+} else {
+  const main = issueHtml.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? "";
+  if (/今天怎么看|今日重点|article-toc|news-masthead__summary/.test(main) ||
+      !masthead.includes(">" + escapeHtml(issue.title) + "</h1>") ||
+      !/^\s*<p>/.test(issue.bodyHtml) || !main.includes(issue.bodyHtml)) {
+    throw new Error("deployed news must open directly with the expected stories");
+  }
+}
 if (banned.some((phrase) => issueHtml.includes(phrase))) throw new Error("news issue page contains blocked internal/report wording");
 if (!issueHtml.includes(`<link rel="canonical" href="${absoluteUrl}"`)) throw new Error("news issue canonical URL is incorrect");
 if (rssCount !== 1) throw new Error(`news URL appears ${rssCount} times in RSS`);

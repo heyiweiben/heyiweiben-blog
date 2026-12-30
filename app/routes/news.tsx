@@ -19,7 +19,7 @@ export default function News() {
             <article className="news-list__item" key={issue.date} data-issue-title={issue.title}>
               <div className="news-list__meta">
                 <time className="meta-unit" dateTime={issue.date}>{formatDate(issue.date)}</time>
-                <span className="meta-unit">{issue.sources.length} 个原始来源</span>
+                <span className="meta-unit">{issue.sources.length} {issue.legacySections ? "个原始来源" : "个来源"}</span>
               </div>
               <div>
                 <h2 className="title-balance"><Link to={issue.permalink}>{newsDisplayTitle(issue)}</Link></h2>

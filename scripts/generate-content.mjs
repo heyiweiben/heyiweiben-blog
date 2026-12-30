@@ -207,6 +207,7 @@ async function readNewsIssue(file) {
     title: String(parsed.data.title ?? `每日新闻｜${date}`),
     date,
     summary: String(parsed.data.summary ?? plainText.slice(0, 120)),
+    legacySections: date < "2026-12-30",
     permalink: `/news/${date}/`,
     html: rendered.html,
     bodyHtml: rendered.html,

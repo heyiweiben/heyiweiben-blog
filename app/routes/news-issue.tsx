@@ -27,19 +27,19 @@ export default function NewsIssue() {
     return <RecoveryPage title="这期新闻没有公开。" news />;
   }
   return (
-    <main className="article-page news-issue" id="main-content" tabIndex={-1}>
+    <main className={issue.legacySections ? "article-page news-issue" : "article-page news-issue news-direct"} id="main-content" tabIndex={-1}>
       <header className="news-masthead" data-issue-title={issue.title}>
         <div className="reading-axis">
           <p className="article-hero__meta">
             <time className="meta-unit" dateTime={issue.date}>{formatDate(issue.date)}</time>
-            <span className="meta-unit">{issue.sources.length} 个原始来源</span>
+            <span className="meta-unit">{issue.sources.length} {issue.legacySections ? "个原始来源" : "个来源"}</span>
           </p>
           <h1 className="title-balance">{newsDisplayTitle(issue)}</h1>
-          <p className="news-masthead__summary">{issue.summary}</p>
+          {issue.legacySections && <p className="news-masthead__summary">{issue.summary}</p>}
         </div>
       </header>
       <div className="reading-grid reading-axis">
-        <ArticleToc key={issue.date} headings={issue.headings} sectionsOnly />
+        {issue.legacySections && <ArticleToc key={issue.date} headings={issue.headings} sectionsOnly />}
         <article className="prose news-prose reading-content" dangerouslySetInnerHTML={{ __html: issue.bodyHtml }} />
       </div>
       <aside className="news-sources reading-axis" aria-labelledby="news-sources-title">

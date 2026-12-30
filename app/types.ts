@@ -36,6 +36,7 @@ export type NewsSource = {
 };
 
 export type NewsIssue = {
+  legacySections: boolean;
   title: string;
   date: string;
   summary: string;

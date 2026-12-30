@@ -62,7 +62,12 @@ test("home links the lead headline of the latest public news issue before select
     assert.match(block, new RegExp(`<time\\b[^>]*datetime="${issue.date}"`, "i"));
     const index = issue.headings.findIndex(({ depth, text }) => depth === 2 && text === "今日重点");
     const lead = index >= 0 ? issue.headings[index + 1] : undefined;
-    if (lead?.depth === 3 && Array.from(lead.text).length <= 32) {
+    if (!issue.legacySections) {
+      const headline = escapeHtml(issue.title);
+      assert.ok(block.includes(">" + headline + "</a>"));
+      assert.ok(mainHtml(await builtPage(issue.permalink)).includes(">" + headline + "</h1>"));
+      assert.ok(mainHtml(await builtPage("/news/")).includes(">" + headline + "</a>"));
+    } else if (lead?.depth === 3 && Array.from(lead.text).length <= 32) {
       assert.ok(block.includes(escapeHtml(lead.text)));
       assert.ok(mainHtml(await builtPage(issue.permalink)).includes(`>${escapeHtml(lead.text)}</h1>`));
       assert.ok(mainHtml(await builtPage("/news/")).includes(`>${escapeHtml(lead.text)}</a>`));
@@ -131,7 +136,7 @@ test("ordinary article HTML, canonical and hash TOC are preserved on the shared 
   }
 });
 
-test("news uses one metadata date, keeps issue identity and leaves analysis and sources intact", async () => {
+test("news opens with the lead story, preserving archive navigation, metadata and sources", async () => {
   const items = rows(mainHtml(await builtPage("/news/")));
   assert.equal(items.length, manifest.news.length);
   for (const [i, issue] of chronological(manifest.news).entries()) {
@@ -143,12 +148,21 @@ test("news uses one metadata date, keeps issue identity and leaves analysis and 
     for (const block of [items[i], masthead]) {
       assert.ok(block.includes(`data-issue-title="${escapeHtml(issue.title)}"`));
       assert.equal((block.match(/<time\b/g) ?? []).length, 1);
-      assert.ok(block.includes(escapeHtml(issue.summary)));
+      if (issue.legacySections || block === items[i]) assert.ok(block.includes(escapeHtml(issue.summary)));
+      else assert.doesNotMatch(block, /news-masthead__summary/);
       assert.doesNotMatch(block.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/)[1].replace(/<[^>]+>/g, ""), new RegExp(`(?:${y}年${m}月${d}日|${issue.date})$`));
     }
     assert.ok(main.includes(`<article class="prose news-prose reading-content">${issue.bodyHtml}</article>`));
-    assert.match(issue.bodyHtml, /^\s*<h2[^>]*>今天怎么看<\/h2>\s*<p>/);
-    assertToc(main, issue.headings.filter(({ depth }) => depth === 2));
+    if (issue.legacySections) {
+      assert.match(issue.bodyHtml, /^\s*<h2[^>]*>今天怎么看<\/h2>\s*<p>/);
+      assertToc(main, issue.headings.filter(({ depth }) => depth === 2));
+    } else {
+      assert.ok(masthead.includes(">" + escapeHtml(issue.title) + "</h1>"));
+      assert.match(issue.bodyHtml, /^\s*<p>/);
+      assert.doesNotMatch(main, /article-toc|今天怎么看|今日重点/);
+      assert.ok(issue.headings.length >= 1 && issue.headings.every(({ depth }) => depth === 2));
+      assert.equal((issue.bodyHtml.match(/<p>/g) ?? []).length, issue.headings.length + 1);
+    }
     for (const source of issue.sources) assert.ok(links(main).includes(escapeHtml(source.url)));
     const sources = main.indexOf('class="news-sources reading-axis"');
     assert.ok(sources > main.indexOf("</article>") && sources < main.indexOf("article-close reading-axis"));
